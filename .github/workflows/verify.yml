@@ -1,0 +1,32 @@
+name: Verify Lean proof
+on:
+  push:
+    branches: [research/induction-core]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      # The research layer is Init-only: elaborate it directly. (lake build is
+      # pending a lakefile-root packaging fix; see formalization.yaml.)
+      - name: Check research layer (Init-only)
+        run: |
+          set -o pipefail
+          lake env lean research/InductionCore.lean research/W11Numerics.lean research/Nodes11.lean | tee axioms.txt
+          if grep -q "declaration uses 'sorry'" axioms.txt; then
+            echo "SORRY found in research layer"; exit 1
+          fi
+          grep -o "depends on axioms: \[[^]]*\]" axioms.txt || echo "no axioms output (check manually)"
