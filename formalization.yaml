@@ -1,0 +1,37 @@
+# Palomar formalization metadata (DRAFT — nothing submitted)
+
+problem_id: erdos-881
+variant: order-12 counterexample (k = 12; cf. Guillabert–Camelo order 17)
+status: in-progress — feasibility only, NOT proved
+
+toolchain: leanprover/lean4:v4.35.0-rc2
+mathlib_rev: 065356127b1dc0016f66b7283ce0ce2c4055aa55
+sorry_count: 5  # Challenge.lean (2) + Solution.lean (2) + Feasibility.lean old_card_tight (1)
+  # NOTE: recount before any submission; Feasibility.lean's proved theorems
+  # (total_bound, n4_n5_force_a_ge_six, w10_impossible, w11_feasible) are
+  # sorry-free and axiom-clean (propext, Quot.sound only; w11_feasible: none).
+
+theorems:
+  - Erdos881K12.erdos_881_counterexample_12
+  - Erdos881K12.erdos_881_disproof
+
+sources:
+  - title: "Erdős Problem #881 has a negative answer at order 17"
+    authors: [Guillabert, Camelo]
+    arxiv: 2612.07791
+    relationship: extends — re-runs the residue-trap construction at w = 11
+      (13-fold sums, 12 labels) instead of w = 16; see research/FEASIBILITY.md
+  - title: "Erdős Problem 881 (erdosproblems.com/881)"
+    relationship: problem statement
+
+honesty:
+  - The order-12 extension is NOT proved. What is done: an exact-integer
+    feasibility computation of the (N1)–(N8) constraint system (all pass at
+    w = 11, w = 10 impossible for every a), plus Lean-checked exponent-level
+    lemmas (Feasibility.lean, exit 0).
+  - The one unproved lemma is the tight Old bound (old_card_tight):
+    the stage machinery adds at most 16(L+1)·64^j quotients at level j.
+  - The authors' Remark 8.1 says k ≥ 13; this scaffold says k ≥ 12 is
+    feasible at the counting level. The discrepancy is the Old bound
+    (see research/FEASIBILITY.md §5, §9). Do not cite k = 12 as a result
+    until old_card_tight is proved and §§3–7 are re-run at w = 11.

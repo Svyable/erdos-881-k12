@@ -1,0 +1,11 @@
+name = "erdos-881-k12"
+version = "0.1.0"
+defaultTargets = ["Erdos881K12"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover"
+rev = "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+
+[[lean_lib]]
+name = "Erdos881K12"
