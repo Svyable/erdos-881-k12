@@ -38,9 +38,16 @@ method: (N1) needs a(w−10) ≥ 3.
 
 ## What remains
 
-1. **First lemma (unproved): `old_card_tight`.** Prove by induction over
-   stages from Prop 4.3's per-level bound + (St3) level jumps, verifying the
-   |P| ≤ 14(|O|+|O|²) planting term is absorbed by the level jumps at w = 11.
+1. **`old_card_tight` counting: done conditional on node outputs**
+   (`research/OLD-CARD-TIGHT.md` + `research/OldCardTight.lean`, Lean exit 0,
+   standard axioms, zero sorry; exact falsification in
+   `research/planting-falsify.py`). Planting does NOT break the bound at
+   w = 11 (coefficient 9 = w−2, ratio < 2^-3000); per-level allowance
+   1042·64^j; invariant preserved under a top-level jump (load-bearing —
+   no-jump form is false, exact counterexample). The opaque formulation in
+   `Feasibility.lean` is unprovable as stated and superseded by the
+   hypothesis-explicit form. Remaining: discharge H1–H8 (BEL/LEV/PLANT/
+   stage node outputs at w = 11, level-ratio lemma) — see ledger.
 2. **Re-run §§3–7 at w = 11** (13-fold sums, 12 labels, Λ = 2⁶⁴, L = 64).
    w-generic except for explicit numbers; every constant re-checked.
 3. **Lean.** Fork max-otc/crx-erdos-881 (sorry-free w = 16) and

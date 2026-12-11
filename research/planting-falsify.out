@@ -1,0 +1,22 @@
+== 1. planting vs per-level allowance 64^(m+1) ==
+m=256 max_kappa_bits=0 9kap<=64^(m+1): True log2(ratio)=-inf
+m=512 max_kappa_bits=24 9kap<=64^(m+1): True log2(ratio)=-3051.5
+m=1024 max_kappa_bits=70 9kap<=64^(m+1): True log2(ratio)=-6076.9
+m=4096 max_kappa_bits=350 9kap<=64^(m+1): True log2(ratio)=-24229.6
+crude bound (drop ^11 and C1): 9*2^t<=64^t for t=1..5: [True, True, True, True, True]
+== 2. naive invariant, no jump, saturating additions ==
+i=1 preserved=False lhs/rhs=1.9844
+i=2 preserved=False lhs/rhs=1.9998
+i=10 preserved=False lhs/rhs=2.0000
+i=256 preserved=False lhs/rhs=2.0000
+== 3. exponent-(i+2) invariant with jump i'>=i+1 ==
+i=256 i'=257 preserved=True
+i=256 i'=1000 preserved=True
+== 4. (N1) 8*(o+16K+1)^10<=E, K=2^(6i), E=2^(64i-7), o=c*K ==
+c=2145 i=256: True min_i=31
+c=2742 i=256: True min_i=32
+c=68818 i=256: True min_i=43
+== 5. phase level j vs top (o<=1700*64^top), approx j_min ==
+top=256 j_min~242 j_min/top=0.94531 (15/16=0.9375)
+top=1024 j_min~962 j_min/top=0.93945 (15/16=0.9375)
+top=100000 j_min~93752 j_min/top=0.93752 (15/16=0.9375)
