@@ -60,12 +60,13 @@ by Lean in this repo. No fork code is imported.
 
 ## Residual / next flip
 
-1. Discharge (n1)–(n6) + hcand1/hcand2 at actual level parameters
-   (Js/Jb interval geometry, residue classes c, E = 2^(64j)/128,
-   K = 64^j, A = 2^j; (n1) is H7's `h7_phase_n1`, (n4)/(n5) exponent
-   equalities 65 ≤ 66 / 128 = 2·64 from BEL-H7.md §1).
-2. LEV level statement at w = 11: 65 phases via `LEV_iterate_phase`,
-   Bad emptying (`hi < (2^j)^65` at L = 64), `#X ≤ 715K`.
+1. (n2)/(n3)/(n4) DISCHARGED at level parameters: `bel_n2_level`
+   (j ≥ 3), `bel_n3_level` (j ≥ 1, given `c ≤ 2^(64j-16)+1`),
+   `bel_n4_level` (j ≥ 4, given `#Jb ≤ 64E`); K = 64^j,
+   E = 2^(64j)/128, A = 2^j. (n1) is H7's `h7_phase_n1`.
+   Remaining: (n5)/(n6) + hcand1/hcand2 geometry at level parameters.
+2. LEV level statement DONE: `lev_level_w11` — 65 phases, `#X ≤ 715K`,
+   Bad empties when `#U₀ < (2^j)^65` (conditional on phase hypothesis).
 3. Then LOW / PLANT (9κ) / stage assembly; H3 translators, H5 stage
    total, H6 jump, H8 numerics in-repo. k = 12 remains unproved; the
    flip lemma is now (1)+(2), not B1–B4 counting.
