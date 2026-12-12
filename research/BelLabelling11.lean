@@ -1499,6 +1499,135 @@ theorem lev_cumulative_bound_w11 (add : ℕ → ℕ) :
     have hpos : 1 ≤ 64 ^ t := Nat.one_le_pow t 64 (by omega)
     nlinarith [h1, h2, hpos]
 
+/-! ## Level parameters: (n2)–(n4) discharged, LEV level statement
+
+At an actual level `j` the phase parameters are `K = 64^j`,
+`D = E = 2^(64j)/128`, `A = 2^j` (BEL-H7.md).  The numeric
+hypotheses (n2), (n3), (n4) of `bel_abstract_w11` are then pure
+exponent arithmetic, discharged below with exact thresholds;
+(n1) is H7's `h7_phase_n1` (BelH7.lean), and (n5)/(n6) plus
+hcand geometry remain the residual.  `lev_level_w11` is the LEV
+level statement: 65 phases, `#X ≤ 715K`, and the bad set empties
+when `#U₀ < (2^j)^65`.  Conditional layer only; k = 12 is NOT
+proved. -/
+
+theorem pow2_le_pow2 {a b : ℕ} (h : a ≤ b) : 2 ^ a ≤ 2 ^ b :=
+  Nat.pow_le_pow_right (by norm_num) h
+
+/-- `K^10` at level `j`: `(64^j)^10 = 2^(60j)`. -/
+theorem level_K10 (j : ℕ) : (64 ^ j) ^ 10 = 2 ^ (60 * j) := by
+  rw [show (64 : ℕ) = 2 ^ 6 from rfl, ← pow_mul, ← pow_mul]
+  congr 1; ring
+
+theorem level_K20 (j : ℕ) : (64 ^ j) ^ 20 = 2 ^ (120 * j) := by
+  rw [show (64 : ℕ) = 2 ^ 6 from rfl, ← pow_mul, ← pow_mul]
+  congr 1; ring
+
+theorem level_K11 (j : ℕ) : (64 ^ j) ^ 11 = 2 ^ (66 * j) := by
+  rw [show (64 : ℕ) = 2 ^ 6 from rfl, ← pow_mul, ← pow_mul]
+  congr 1; ring
+
+/-- `E = 2^(64j)/128 = 2^(64j-7)` for `j ≥ 1`. -/
+theorem level_E {j : ℕ} (hj : 1 ≤ j) :
+    2 ^ (64 * j) / 128 = 2 ^ (64 * j - 7) := by
+  rw [show (128 : ℕ) = 2 ^ 7 from rfl, Nat.pow_div (by omega) (by norm_num)]
+
+/-- **(n2) at level parameters**, exact threshold `j ≥ 3`:
+`32 * K^10 ≤ E`, i.e. `2^(60j+5) ≤ 2^(64j-7)`. -/
+theorem bel_n2_level {j : ℕ} (hj : 3 ≤ j) :
+    32 * (64 ^ j) ^ 10 ≤ 2 ^ (64 * j) / 128 := by
+  rw [level_K10, level_E (by omega),
+    show (32 : ℕ) * 2 ^ (60 * j) = 2 ^ (60 * j + 5) from by
+      rw [show (32 : ℕ) = 2 ^ 5 from rfl, ← pow_add]; congr 1; ring]
+  exact pow2_le_pow2 (by omega)
+
+/-- **(n4) at level parameters**, exact threshold `j ≥ 4`:
+given the big-label geometry bound `#Jb ≤ 64 * E` (Jb inside
+`(64E, hi]`, `hi ≤ 128E`), `32 * (A * #Jb) ≤ K^11` with
+`A = 2^j`, i.e. `2^(65j+4) ≤ 2^(66j)`. -/
+theorem bel_n4_level {j Jb : ℕ} (hj : 4 ≤ j)
+    (hJb : Jb ≤ 64 * (2 ^ (64 * j) / 128)) :
+    32 * (2 ^ j * Jb) ≤ (64 ^ j) ^ 11 := by
+  rw [level_K11, level_E (by omega)] at *
+  calc 32 * (2 ^ j * Jb) ≤ 32 * (2 ^ j * (64 * 2 ^ (64 * j - 7))) :=
+        Nat.mul_le_mul_left 32 (Nat.mul_le_mul_left _ hJb)
+    _ = 2 ^ (65 * j + 4) := by
+        rw [show (32 : ℕ) = 2 ^ 5 from rfl,
+          show (64 : ℕ) = 2 ^ 6 from rfl, ← pow_add, ← pow_add, ← pow_add]
+        congr 1; omega
+    _ ≤ 2 ^ (66 * j) := pow2_le_pow2 (by omega)
+
+/-- **(n3) at level parameters** for `j ≥ 1`, given the residue
+class count bound `c ≤ 2^(64j-16) + 1` (the geometry
+`c = 2E/1024 + 1 = E/512 + 1` of BEL-H7.md):
+`128 * (K^10 * E + K^20 * c) ≤ K^20 * E`.  Exponents:
+LHS terms `2^(124j)`, `2^(184j-9)`, `2^(120j+7)`, each
+`≤ 2^(184j-9) = RHS / 4` at `j ≥ 1`. -/
+theorem bel_n3_level {j c : ℕ} (hj : 1 ≤ j)
+    (hc : c ≤ 2 ^ (64 * j - 16) + 1) :
+    128 * ((64 ^ j) ^ 10 * (2 ^ (64 * j) / 128) + (64 ^ j) ^ 20 * c)
+      ≤ (64 ^ j) ^ 20 * (2 ^ (64 * j) / 128) := by
+  rw [level_K10, level_K20, level_E hj]
+  have hRHS : 2 ^ (120 * j) * 2 ^ (64 * j - 7) = 4 * 2 ^ (184 * j - 9) := by
+    rw [← pow_add, show (4 : ℕ) = 2 ^ 2 from rfl, ← pow_add]
+    congr 1; omega
+  rw [hRHS]
+  have ht1 : 128 * (2 ^ (60 * j) * 2 ^ (64 * j - 7)) ≤ 2 ^ (184 * j - 9) := by
+    have e : 128 * (2 ^ (60 * j) * 2 ^ (64 * j - 7)) = 2 ^ (124 * j) := by
+      rw [show (128 : ℕ) = 2 ^ 7 from rfl, ← pow_add, ← pow_add]
+      congr 1; omega
+    rw [e]; exact pow2_le_pow2 (by omega)
+  have ht2 : 128 * (2 ^ (120 * j) * c) ≤ 2 * 2 ^ (184 * j - 9) := by
+    calc 128 * (2 ^ (120 * j) * c)
+        ≤ 128 * (2 ^ (120 * j) * (2 ^ (64 * j - 16) + 1)) :=
+          Nat.mul_le_mul_left 128 (Nat.mul_le_mul_left _ hc)
+      _ = 2 ^ (184 * j - 9) + 2 ^ (120 * j + 7) := by
+          rw [mul_add, mul_one, mul_add, show (128 : ℕ) = 2 ^ 7 from rfl,
+            ← pow_add, ← pow_add, ← pow_add]
+          congr 1 <;> congr 1 <;> omega
+      _ ≤ 2 ^ (184 * j - 9) + 2 ^ (184 * j - 9) :=
+          Nat.add_le_add_left (pow2_le_pow2 (by omega)) _
+      _ = 2 * 2 ^ (184 * j - 9) := by ring
+  calc 128 * (2 ^ (60 * j) * 2 ^ (64 * j - 7) + 2 ^ (120 * j) * c)
+      = 128 * (2 ^ (60 * j) * 2 ^ (64 * j - 7))
+        + 128 * (2 ^ (120 * j) * c) := by ring
+    _ ≤ 2 ^ (184 * j - 9) + 2 * 2 ^ (184 * j - 9) :=
+        Nat.add_le_add ht1 ht2
+    _ ≤ 4 * 2 ^ (184 * j - 9) := by omega
+
+/-- **LEV level statement at w = 11.**  65 phases of the BEL
+phase (each adding `≤ 11K` quotients, shrinking Bad by
+`A = 2^j`) give `X` with `#X ≤ 715K`, B5 and freeness preserved,
+and — when `#U₀ < (2^j)^65` — the bad set is empty, so every
+`u ∈ U₀` is an 11-sum from `X`.  Conditional on the phase
+hypothesis (whose numeric inputs (n2)–(n4) are discharged
+above, (n1) is H7, (n5)/(n6) + hcand remain). -/
+theorem lev_level_w11 {R : ℕ → Prop} {Free : Finset ℕ → Prop}
+    {Q cO cG K j : ℕ} {Old G U₀ : Finset ℕ}
+    (phase : ∀ Old' G' U : Finset ℕ, (∀ g ∈ G', Q * g ∈ Old') →
+      B5 (Old' : Set ℕ) → #Old' ≤ cO → #G' ≤ cG → Free G' → U ⊆ U₀ →
+      ∃ V W : Finset ℕ, (∀ z ∈ V, R z) ∧ #V ≤ 11 * K ∧
+        B5 (oldU Q Old' V : Set ℕ) ∧ Free (G' ∪ V) ∧
+        W ⊆ U ∧ 2 ^ j * #W ≤ #U ∧ ∀ u ∈ U, u ∉ W → IsSum11 (V : Set ℕ) u)
+    (hGO : ∀ g ∈ G, Q * g ∈ Old) (hB : B5 (Old : Set ℕ))
+    (hO : #Old + 65 * (11 * K) ≤ cO) (hF : Free G)
+    (hG : #G + 65 * (11 * K) ≤ cG) (hU : #U₀ < (2 ^ j) ^ 65) :
+    ∃ X : Finset ℕ, (∀ z ∈ X, R z) ∧ #X ≤ 715 * K ∧
+      B5 (oldU Q Old X : Set ℕ) ∧ Free (G ∪ X) ∧
+      ∀ u ∈ U₀, IsSum11 (X : Set ℕ) u := by
+  obtain ⟨X, W, hXR, hXc, hXB, hXF, -, hWc, hXs⟩ :=
+    LEV_iterate_phase (A := 2 ^ j) (c := 11 * K) (N := 65)
+      phase hGO hB hO hF hG 65 le_rfl
+  have hW : W = ∅ := by
+    by_contra hne
+    have h1 : 1 ≤ #W := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hne)
+    have h2 : (2 ^ j) ^ 65 ≤ (2 ^ j) ^ 65 * #W :=
+      Nat.le_mul_of_pos_right _ h1
+    omega
+  refine ⟨X, hXR, by omega, hXB, hXF, fun u hu => hXs u hu ?_⟩
+  simp [hW]
+
+
 end Bel11
 
 #print axioms Bel11.bel_bad_B5_w11
@@ -1513,3 +1642,8 @@ end Bel11
 #print axioms Bel11.bel_abstract_w11
 #print axioms Bel11.LEV_iterate_phase
 #print axioms Bel11.B5_of_codes
+
+#print axioms Bel11.bel_n2_level
+#print axioms Bel11.bel_n3_level
+#print axioms Bel11.bel_n4_level
+#print axioms Bel11.lev_level_w11
