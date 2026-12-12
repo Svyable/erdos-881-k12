@@ -1687,7 +1687,7 @@ theorem bel_n56_level {j g x : ℕ} (hj : 1 ≤ j)
     rw [level_E hj, ← pow_add]; congr 1; omega
   rw [hR]
   -- multiply through by 2^256 to consume hx
-  refine Nat.le_of_mul_le_mul_left (m := 2 ^ 256) ?_ (by positivity)
+  refine Nat.le_of_mul_le_mul_left (c := 2 ^ 256) ?_ (by positivity)
   calc 2 ^ 256 * (32 * (2 ^ j * ((64 ^ j) ^ 11 * (11 * ((g + 11 * 64 ^ j + 1) ^ 10 * x)))))
       ≤ 2 ^ 256 * (2 ^ (127 * j + 125) * x) := Nat.mul_le_mul_left _ hL
     _ = 2 ^ (127 * j + 125) * (2 ^ 256 * x) := by ring
