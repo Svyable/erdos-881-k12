@@ -111,7 +111,7 @@
    "configFile": "lakefile.toml"
   }
  ],
- "name": "erdos-881-k12",
+ "name": "«erdos-881-k12»",
  "lakeDir": ".lake",
  "fixedToolchain": false
 }
