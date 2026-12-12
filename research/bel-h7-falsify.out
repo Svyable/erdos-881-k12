@@ -1,0 +1,7 @@
+bare ratio killed: t=256 j=240 15t=16j but (N1) fails, log2(lhs/rhs)=117.31
+H7 threshold exact on t in [256,400): (N1) saturating iff 16j-15t>=30 (j<=t)
+constants: log2(1024*1712^10)=117.415 < 120; log2(1024*1700^10)=117.313 > 117
+stage-gap core: 12800*2^(64s) > 16s+29 for all s checked
+H1 margins (exponents in nu): B1 10*6=60<64; B2 N=K^10: 60<64; Pm (N4) 1+64=65<=66=6*11; Ph/Pt (N5) 1+66+60+1=128=2*64 (equality, constants absorbed by C1=2^256); Cand y in (20E,40E], u-y>=88E>64E
+labels: 10K small + K big = 11K per phase; 65 phases => 715K per level (vs 1040K with the w=16 label count kept as overestimate)
+ALL CHECKS PASS

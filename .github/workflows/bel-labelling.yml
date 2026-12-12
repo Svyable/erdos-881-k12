@@ -1,0 +1,47 @@
+name: BEL labelling replay
+on:
+  push:
+    branches: [main, 'research/old-card-tight-w11']
+    paths:
+      - 'research/BelLabelling11.lean'
+      - 'research/BelH7.lean'
+      - '.github/workflows/bel-labelling.yml'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+  pull_request:
+    paths:
+      - 'research/BelLabelling11.lean'
+      - 'research/BelH7.lean'
+      - '.github/workflows/bel-labelling.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+          test: false
+      - name: Check BEL labelling + H7 on the repository pin
+        run: |
+          set -euo pipefail
+          lake exe cache get $(awk '/^import /{ print $2 }' research/BelLabelling11.lean | sort -u)
+          lake env lean research/BelH7.lean | tee /tmp/belh7-axioms.txt
+          lake env lean research/BelLabelling11.lean | tee /tmp/bel-axioms.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          for name, expect in [("/tmp/belh7-axioms.txt", 12), ("/tmp/bel-axioms.txt", 21)]:
+              text = Path(name).read_text()
+              rows = re.findall(r"depends on axioms: \[([^\]]*)\]", text)
+              assert len(rows) + text.count("does not depend on any axioms") == expect, (name, text)
+              for row in rows:
+                  assert {x.strip() for x in row.split(",")} <= {"propext", "Classical.choice", "Quot.sound"}, row
+          PY
+          ! grep -n "sorry" research/BelLabelling11.lean research/BelH7.lean | grep -v "0 sorry\|zero sorry\|no sorry"
