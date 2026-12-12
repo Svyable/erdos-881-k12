@@ -1681,12 +1681,13 @@ theorem bel_n56_level {j g x : ℕ} (hj : 1 ≤ j)
       _ ≤ 2 ^ 125 * (2 ^ j * (2 ^ (66 * j) * (2 ^ (60 * j) * x))) :=
           Nat.mul_le_mul_right _ hconst
       _ = 2 ^ (127 * j + 125) * x := by
-          rw [← pow_add, ← pow_add, ← pow_add]; congr 1 <;> ring
+          rw [show 127 * j + 125 = 125 + j + 66 * j + 60 * j from by ring,
+            pow_add, pow_add, pow_add]; ring
   have hR : (2 ^ (64 * j) / 128) * (2 ^ (64 * j) / 128) = 2 ^ (128 * j - 14) := by
     rw [level_E hj, ← pow_add]; congr 1; omega
   rw [hR]
   -- multiply through by 2^256 to consume hx
-  refine Nat.le_of_mul_le_mul_left (a := 2 ^ 256) ?_ (by positivity)
+  refine Nat.le_of_mul_le_mul_left (m := 2 ^ 256) ?_ (by positivity)
   calc 2 ^ 256 * (32 * (2 ^ j * ((64 ^ j) ^ 11 * (11 * ((g + 11 * 64 ^ j + 1) ^ 10 * x)))))
       ≤ 2 ^ 256 * (2 ^ (127 * j + 125) * x) := Nat.mul_le_mul_left _ hL
     _ = 2 ^ (127 * j + 125) * (2 ^ 256 * x) := by ring
@@ -1721,7 +1722,7 @@ theorem hcand1_of_geometry {K E : ℕ} {Js U : Finset ℕ}
     (hJs : ∀ t ∈ Js, 2 * E < t ∧ t ≤ 4 * E)
     (hU : ∀ u ∈ U, 40 * E ≤ u) :
     ∀ u ∈ U, ∀ y : Fin 10 × Fin K → ℕ, (∀ q, y q ∈ Js) → ∀ ρ, ysum y ρ ≤ u :=
-  fun u hu y hy ρ => le_trans (ysum_bounds_of_geometry hJs hy ρ).2 (hU u hu)
+  fun u hu _y hy ρ => le_trans (ysum_bounds_of_geometry hJs hy ρ).2 (hU u hu)
 
 /-- **(hcand2) from range-cover geometry**: if `Jb` covers the whole
 big-label window `(64E, hi]` and targets lie in the phase window
@@ -1740,10 +1741,9 @@ theorem hcand2_of_range_cover {K E hi Q' : ℕ} (hE : 0 < E)
       (Q' : ℤ) ∣ (ysum y ρ : ℤ) - (ysum y ρ' : ℤ) := by
   intro u hu y hy ρ _ hnot _
   exfalso
-  exact hnot (hJb _ (by have h := ysum_bounds_of_geometry hJs hy ρ
-                       have hu' := hU u hu; omega)
-                    (by have h := ysum_bounds_of_geometry hJs hy ρ
-                        have hu' := hU u hu; omega))
+  have h := ysum_bounds_of_geometry hJs hy ρ
+  have hu' := hU u hu
+  exact hnot (hJb _ (by omega) (by omega))
 
 /-- **(hcand2) from residue geometry** (alternative route): if every
 small label lies in one residue class `a` mod `Q'`, any two
