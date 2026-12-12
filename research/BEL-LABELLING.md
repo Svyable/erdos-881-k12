@@ -64,7 +64,23 @@ by Lean in this repo. No fork code is imported.
    (j ≥ 3), `bel_n3_level` (j ≥ 1, given `c ≤ 2^(64j-16)+1`),
    `bel_n4_level` (j ≥ 4, given `#Jb ≤ 64E`); K = 64^j,
    E = 2^(64j)/128, A = 2^j. (n1) is H7's `h7_phase_n1`.
-   Remaining: (n5)/(n6) + hcand1/hcand2 geometry at level parameters.
+   (n5)/(n6) DISCHARGED at level parameters: `bel_n56_level`
+   (one statement, `x = #H` / `#Tt`), given the stage geometry
+   inputs `#G ≤ 3040·64^j` and `2^256·x ≤ 2^j` (`σ ≤ ν/C₁`,
+   `C₁ = 2^256`, FEASIBILITY.md (N5)/(N6)).  Exponent-tight
+   (`j + 66j + 60j + j = 128j`); constants absorbed by `C₁`
+   (`32·11·3052^10 ≤ 2^125`, slack `2^117`).  hcand geometry
+   DISCHARGED from explicit sufficient hypotheses:
+   `ysum_bounds_of_geometry` (`Js ⊆ (2E,4E]` ⇒ `20E < ysum ≤ 40E`),
+   `hcand1_of_geometry` (targets `u ≥ 40E`), and (hcand2) by either
+   `hcand2_of_range_cover` (`Jb` covers `(64E,hi]`, targets in
+   `128E ≤ u ≤ hi+20E`, candidate in `[88E,hi)`, vacuous) or
+   `hcand2_of_residue` (all small labels in one class mod `Q'`).
+   Which geometry the stage supplies — `#G`/`σ` bounds, range-cover
+   vs proper "allowed" `Jb`, residue class — is H3/H5/H6/H8,
+   still open.  With (n1) = H7, every numeric + hcand input of
+   `bel_abstract_w11` is now discharged modulo those stage
+   geometry inputs.
 2. LEV level statement DONE: `lev_level_w11` — 65 phases, `#X ≤ 715K`,
    Bad empties when `#U₀ < (2^j)^65` (conditional on phase hypothesis).
 3. Then LOW / PLANT (9κ) / stage assembly; H3 translators, H5 stage

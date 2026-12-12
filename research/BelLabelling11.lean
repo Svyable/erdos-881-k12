@@ -1628,6 +1628,144 @@ theorem lev_level_w11 {R : ℕ → Prop} {Free : Finset ℕ → Prop}
   simp [hW]
 
 
+/-! ## Level parameters: (n5)/(n6) and hcand geometry discharged
+
+(n5)/(n6) are the P_h/P_t numerics
+`32 * (A * (K^11 * (11 * ((#G + 11K + 1)^10 * σ)))) ≤ D^2`
+with `σ = #H` resp. `#Tt`.  At level parameters `K = 64^j`,
+`D = E = 2^(64j)/128`, `A = 2^j`, the exponent count is tight
+(`128j = 2 * 64j`: `j + 66j + 60j + j`), so the constants must be
+absorbed by `C₁ = 2^256`: the stage inputs are `#G ≤ 3040K`
+(FEASIBILITY.md (N5)/(N6)) and `σ ≤ ν/C₁`, i.e. `2^256 * σ ≤ 2^j`.
+Under exactly those two geometry inputs, (n5)/(n6) are pure
+exponent arithmetic: `#G + 11K + 1 ≤ 3052K`,
+`32 * 11 * 3052^10 ≤ 2^125`, giving
+`LHS ≤ 2^(127j+125) * σ ≤ 2^(128j-14) = E^2`, where the second
+step multiplies through by `2^256` and uses `2^256 * σ ≤ 2^j`
+(slack `2^117` to spare).  Whether the stage machinery supplies
+`#G ≤ 3040K` and `2^256 * σ ≤ 2^j` at `w = 11` is H3/H5/H6
+territory, still open; this discharges the numerics, not the stage.
+
+hcand geometry: small labels lie in `Js ⊆ (2E, 4E]`, so every
+selection sum satisfies `20E < ysum ≤ 40E`.  Hence (hcand1)
+`ysum ≤ u` for targets `u ≥ 40E`, and for targets in the phase
+window `128E ≤ u ≤ hi + 20E` the candidate `u - ysum` lies in
+`[88E, hi) ⊆ (64E, hi]`.  So (hcand2) holds vacuously whenever
+`Jb` covers the whole big-label window `(64E, hi]`
+(`hcand2_of_range_cover`); if instead `Jb` is a proper "allowed"
+subset of that window, the residue route
+(`hcand2_of_residue`: all small labels in one class mod `Q'`)
+is the alternative sufficient geometry.  Which of the two the
+stage supplies is part of the H3/H6 residual; neither is claimed
+here.  k = 12 is NOT proved. -/
+
+/-- **(n5)/(n6) at level parameters** (one statement, `x = #H` for
+(n5) and `x = #Tt` for (n6)), given the stage geometry inputs
+`#G ≤ 3040 * 64^j` and `2^256 * x ≤ 2^j` (`σ ≤ ν/C₁`,
+`C₁ = 2^256`).  Exponent-tight: `j + 66j + 60j + j = 128j`. -/
+theorem bel_n56_level {j g x : ℕ} (hj : 1 ≤ j)
+    (hg : g ≤ 3040 * 64 ^ j) (hx : 2 ^ 256 * x ≤ 2 ^ j) :
+    32 * (2 ^ j * ((64 ^ j) ^ 11 * (11 * ((g + 11 * 64 ^ j + 1) ^ 10 * x))))
+      ≤ (2 ^ (64 * j) / 128) * (2 ^ (64 * j) / 128) := by
+  have hK : 1 ≤ 64 ^ j := Nat.one_le_pow j 64 (by norm_num)
+  have hbase : g + 11 * 64 ^ j + 1 ≤ 3052 * 64 ^ j := by omega
+  have hconst : 32 * 11 * 3052 ^ 10 ≤ 2 ^ 125 := by decide
+  -- LHS ≤ 2^(127j+125) * x
+  have hL : 32 * (2 ^ j * ((64 ^ j) ^ 11 * (11 * ((g + 11 * 64 ^ j + 1) ^ 10 * x))))
+      ≤ 2 ^ (127 * j + 125) * x := by
+    calc 32 * (2 ^ j * ((64 ^ j) ^ 11 * (11 * ((g + 11 * 64 ^ j + 1) ^ 10 * x))))
+        ≤ 32 * (2 ^ j * ((64 ^ j) ^ 11 * (11 * ((3052 * 64 ^ j) ^ 10 * x)))) := by
+          gcongr
+      _ = (32 * 11 * 3052 ^ 10) * (2 ^ j * (2 ^ (66 * j) * (2 ^ (60 * j) * x))) := by
+          rw [level_K11, mul_pow, level_K10]; ring
+      _ ≤ 2 ^ 125 * (2 ^ j * (2 ^ (66 * j) * (2 ^ (60 * j) * x))) :=
+          Nat.mul_le_mul_right _ hconst
+      _ = 2 ^ (127 * j + 125) * x := by
+          rw [← pow_add, ← pow_add, ← pow_add]; congr 1 <;> ring
+  have hR : (2 ^ (64 * j) / 128) * (2 ^ (64 * j) / 128) = 2 ^ (128 * j - 14) := by
+    rw [level_E hj, ← pow_add]; congr 1; omega
+  rw [hR]
+  -- multiply through by 2^256 to consume hx
+  refine Nat.le_of_mul_le_mul_left (a := 2 ^ 256) ?_ (by positivity)
+  calc 2 ^ 256 * (32 * (2 ^ j * ((64 ^ j) ^ 11 * (11 * ((g + 11 * 64 ^ j + 1) ^ 10 * x)))))
+      ≤ 2 ^ 256 * (2 ^ (127 * j + 125) * x) := Nat.mul_le_mul_left _ hL
+    _ = 2 ^ (127 * j + 125) * (2 ^ 256 * x) := by ring
+    _ ≤ 2 ^ (127 * j + 125) * 2 ^ j := Nat.mul_le_mul_left _ hx
+    _ = 2 ^ (128 * j + 125) := by rw [← pow_add]; congr 1; ring
+    _ ≤ 2 ^ (128 * j + 242) := pow2_le_pow2 (by omega)
+    _ = 2 ^ 256 * 2 ^ (128 * j - 14) := by
+        rw [← pow_add]; congr 1; omega
+
+/-- Selection sums from small labels in `(2E, 4E]` lie in `(20E, 40E]`. -/
+theorem ysum_bounds_of_geometry {K E : ℕ} {Js : Finset ℕ}
+    (hJs : ∀ t ∈ Js, 2 * E < t ∧ t ≤ 4 * E)
+    {y : Fin 10 × Fin K → ℕ} (hy : ∀ q, y q ∈ Js) (ρ : Fin 10 → Fin K) :
+    20 * E < ysum y ρ ∧ ysum y ρ ≤ 40 * E := by
+  constructor
+  · calc 20 * E = ∑ _r : Fin 10, 2 * E := by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]; ring
+      _ < ∑ r : Fin 10, y (r, ρ r) :=
+          Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty
+            (fun r _ => (hJs _ (hy (r, ρ r))).1)
+      _ = ysum y ρ := rfl
+  · calc ysum y ρ = ∑ r : Fin 10, y (r, ρ r) := rfl
+      _ ≤ ∑ _r : Fin 10, 4 * E :=
+          Finset.sum_le_sum fun r _ => (hJs _ (hy (r, ρ r))).2
+      _ = 40 * E := by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]; ring
+
+/-- **(hcand1) from geometry**: targets `u ≥ 40E` dominate every
+selection sum from `Js ⊆ (2E, 4E]`.  Exact form consumed by
+`bel_abstract_w11`. -/
+theorem hcand1_of_geometry {K E : ℕ} {Js U : Finset ℕ}
+    (hJs : ∀ t ∈ Js, 2 * E < t ∧ t ≤ 4 * E)
+    (hU : ∀ u ∈ U, 40 * E ≤ u) :
+    ∀ u ∈ U, ∀ y : Fin 10 × Fin K → ℕ, (∀ q, y q ∈ Js) → ∀ ρ, ysum y ρ ≤ u :=
+  fun u hu y hy ρ => le_trans (ysum_bounds_of_geometry hJs hy ρ).2 (hU u hu)
+
+/-- **(hcand2) from range-cover geometry**: if `Jb` covers the whole
+big-label window `(64E, hi]` and targets lie in the phase window
+`128E ≤ u ≤ hi + 20E`, then every candidate `u - ysum` lies in
+`[88E, hi) ⊆ (64E, hi]`, hence in `Jb`, and (hcand2) is vacuous.
+Exact form consumed by `bel_abstract_w11`.  If the stage's `Jb` is
+a proper "allowed" subset of the window this hypothesis is exactly
+what must be supplied (or use `hcand2_of_residue`). -/
+theorem hcand2_of_range_cover {K E hi Q' : ℕ} (hE : 0 < E)
+    {Js Jb U : Finset ℕ}
+    (hJs : ∀ t ∈ Js, 2 * E < t ∧ t ≤ 4 * E)
+    (hJb : ∀ w : ℕ, 64 * E < w → w ≤ hi → w ∈ Jb)
+    (hU : ∀ u ∈ U, 128 * E ≤ u ∧ u ≤ hi + 20 * E) :
+    ∀ u ∈ U, ∀ y : Fin 10 × Fin K → ℕ, (∀ q, y q ∈ Js) → ∀ ρ ρ',
+      u - ysum y ρ ∉ Jb → u - ysum y ρ' ∉ Jb →
+      (Q' : ℤ) ∣ (ysum y ρ : ℤ) - (ysum y ρ' : ℤ) := by
+  intro u hu y hy ρ _ hnot _
+  exfalso
+  exact hnot (hJb _ (by have h := ysum_bounds_of_geometry hJs hy ρ
+                       have hu' := hU u hu; omega)
+                    (by have h := ysum_bounds_of_geometry hJs hy ρ
+                        have hu' := hU u hu; omega))
+
+/-- **(hcand2) from residue geometry** (alternative route): if every
+small label lies in one residue class `a` mod `Q'`, any two
+selection sums are congruent mod `Q'`, with no condition on `Jb`. -/
+theorem hcand2_of_residue {K Q' : ℕ} {Js Jb U : Finset ℕ} {a : ℤ}
+    (hJs : ∀ t ∈ Js, (Q' : ℤ) ∣ (t : ℤ) - a) :
+    ∀ u ∈ U, ∀ y : Fin 10 × Fin K → ℕ, (∀ q, y q ∈ Js) → ∀ ρ ρ',
+      u - ysum y ρ ∉ Jb → u - ysum y ρ' ∉ Jb →
+      (Q' : ℤ) ∣ (ysum y ρ : ℤ) - (ysum y ρ' : ℤ) := by
+  intro u _ y hy ρ ρ' _ _
+  have key : ∀ σ : Fin 10 → Fin K, (Q' : ℤ) ∣ (ysum y σ : ℤ) - 10 * a := by
+    intro σ
+    have h : (ysum y σ : ℤ) - 10 * a = ∑ r : Fin 10, ((y (r, σ r) : ℤ) - a) := by
+      rw [ysum, Nat.cast_sum, Finset.sum_sub_distrib]
+      simp [Finset.sum_const, Finset.card_univ]
+    rw [h]
+    exact Finset.dvd_sum fun r _ => hJs _ (hy (r, σ r))
+  have h1 := key ρ
+  have h2 := key ρ'
+  have := dvd_sub h1 h2
+  rwa [sub_sub_sub_cancel_right] at this
+
 end Bel11
 
 #print axioms Bel11.bel_bad_B5_w11
@@ -1647,3 +1785,9 @@ end Bel11
 #print axioms Bel11.bel_n3_level
 #print axioms Bel11.bel_n4_level
 #print axioms Bel11.lev_level_w11
+
+#print axioms Bel11.bel_n56_level
+#print axioms Bel11.ysum_bounds_of_geometry
+#print axioms Bel11.hcand1_of_geometry
+#print axioms Bel11.hcand2_of_range_cover
+#print axioms Bel11.hcand2_of_residue
