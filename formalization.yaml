@@ -2,7 +2,7 @@
 
 problem_id: erdos-881
 variant: order-12 counterexample (k = 12; cf. Guillabert–Camelo order 17)
-status: in-progress — feasibility only, NOT proved
+status: in-progress — numeric layer proved at counting level (per-level bound + node bounds, 21 lemmas/theorems, 0 sorry), theta>=beta+1 settled as artifact; Solution assembly NOT proved (needs BEL selection Prop 4.2, LEV/LOW, PLANT patch)
 
 toolchain: leanprover/lean4:v4.35.0-rc2
 mathlib_rev: 065356127b1dc0016f66b7283ce0ce2c4055aa55
