@@ -1,0 +1,1 @@
+{"challenge_module":"Challenge","definition_names":["Erdos881K12.IsAsymptoticAddBasisOfOrder","Erdos881K12.IsMinimalAsymptoticAddBasisOfOrder"],"permitted_axioms":["propext","Quot.sound","Classical.choice"],"solution_module":"Solution","theorem_names":["Erdos881K12.erdos_881_counterexample_12","Erdos881K12.erdos_881_disproof"]}
